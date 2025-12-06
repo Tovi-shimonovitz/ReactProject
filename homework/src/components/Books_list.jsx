@@ -7,12 +7,30 @@ export function Books_list() {
 
 
     const [books, setBooks] = useState([])
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
+
+    const loadBooks = async () => {
+    //  debugger;
+        setError(false);
+        setLoading(true);
+        try {
+            const books = await getBooks();
+            setBooks(books)
+        } catch(error) {
+            console.log('happen error ' + error);
+            setError(true)
+        } finally {
+            setLoading(false)
+        }
+
+
+    }
+
     useEffect(() => {
-        getBooks().then((data) => {
-            setBooks(data);
-        })
-    })
-    const addNewBook = (event) => {
+        loadBooks();
+    },[])
+    const addNewBook =async (event) => {
         event.preventDefault();
         const book = {
             id: nanoid(),
@@ -24,15 +42,17 @@ export function Books_list() {
         }
 
         event.target.reset();
-        addBook(book).then(newList => {
-            setBooks(newList);
-        })
+        const newBooks = await addBook(book);
+        setBooks(newBooks);
+
     }
 
 
     return (
         <>
             <h2>the list books:</h2>
+             <h3>{loading && 'loading... please wait'}</h3>
+            <h3> {error && 'happen error in load data'}</h3>
             <ul style={{ listStyleType: 'none' }}>
 
                 {books.map(b => <Book key={b.id} book={b} />)}

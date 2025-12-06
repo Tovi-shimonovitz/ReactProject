@@ -36,9 +36,15 @@ const books = [
 ];
 
 export const getBooks = () => {
-    return new Promise((res) => {
-        res(books);
-    });
+    return new Promise((resolve, reject) => {
+        const num = Math.random() * 3;
+        if (num >  2) {
+            reject('call service failed');
+        } else {
+            resolve([...books]);
+        }
+        
+    })
 }
 
 export const addBook=(newBook)=>{
